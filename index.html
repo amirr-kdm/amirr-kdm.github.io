@@ -318,12 +318,6 @@ section{padding:88px 0}
   .track>section>.in{width:100%}
   .track #map{max-height:62vh}
 }
-@media(max-width:1099px){
-  .hz{position:relative}
-  .pin{position:sticky;top:0;height:100vh;overflow:hidden}
-  .track{display:flex;width:200vw;align-items:flex-start;will-change:transform;backface-visibility:hidden}
-  .track>section{width:100vw;flex:none;will-change:transform}
-}
 @media(max-width:900px){.mapwrap{grid-template-columns:1fr}.prev{border-left:0;border-top:1px solid var(--line);padding:20px 0 0;min-height:0}}
 @media(max-width:900px){
   .ab,.skw{grid-template-columns:1fr}
@@ -464,7 +458,7 @@ section{padding:88px 0}
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-function hzTop(id) { const h = document.getElementById('hz'); if (!h) return null; const base = h.getBoundingClientRect().top + scrollY; if (innerWidth < 1100 && window.hzSeg) { const g = window.hzSeg(); return id === 'work' ? base : id === 'about' ? base + g.a + g.D : null; } const span = h.offsetHeight - innerHeight; return id === 'work' ? base : id === 'about' ? base + span*0.8 : null; }
+function hzTop(id) { const h = document.getElementById('hz'); if (!h || innerWidth < 1100) return null; const base = h.getBoundingClientRect().top + scrollY, span = h.offsetHeight - innerHeight; return id === 'work' ? base : id === 'about' ? base + span*0.8 : null; }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- data ---------- */
@@ -779,7 +773,7 @@ const onScroll = () => {
   fly();
   let cur = secs[0];
   for (const s of secs) if (s.getBoundingClientRect().top <= innerHeight*0.4) cur = s;
-  if ((cur.id === 'work' || cur.id === 'about')) { const tx = parseFloat((document.querySelector('.track').style.transform.match(/-?[\d.]+/)||[0])[0]); cur = document.getElementById(-tx > innerWidth/2 ? 'about' : 'work'); }
+  if (innerWidth >= 1100 && (cur.id === 'work' || cur.id === 'about')) { const tx = parseFloat((document.querySelector('.track').style.transform.match(/-?[\d.]+/)||[0])[0]); cur = document.getElementById(-tx > innerWidth/2 ? 'about' : 'work'); }
   $$('.dock a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#'+cur.id));
 };
 let lastY = scrollY;
@@ -845,45 +839,26 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
 /* horizontal pinned work -> about */
 const hz = $('#hz'), track = $('.track');
 let hzCur = 0, hzTgt = 0, hzRaf = 0, hzRv = false;
-const wS = $('#work'), aS = $('#about');
-const hzSeg = () => { const V = innerHeight; return {V, a: Math.max(0, wS.offsetHeight - V), D: V*0.9, c: Math.max(0, aS.offsetHeight - V)}; };
-window.hzSeg = hzSeg;
-const hzEase = t => t<.5 ? 2*t*t : 1-(-2*t+2)**2/2;
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const small = () => innerWidth < 1100;
-const hzLayout = () => {
-  if (small()) { const g = hzSeg(); hz.style.height = (g.V + g.a + g.D + g.c) + 'px'; $('.pin').style.height = g.V + 'px'; }
-  else { hz.style.height = ''; $('.pin').style.height = ''; wS.style.transform = aS.style.transform = ''; }
-};
 const hzTarget = () => {
-  const r = hz.getBoundingClientRect();
-  if (small()) {
-    const g = hzSeg(), y = clamp(-r.top, 0, g.a + g.D + g.c);
-    wS.style.transform = `translate3d(0,${-Math.min(y, g.a)}px,0)`;
-    aS.style.transform = `translate3d(0,${-clamp(y - g.a - g.D, 0, g.c)}px,0)`;
-    return hzEase(clamp((y - g.a) / g.D, 0, 1)) * innerWidth;
-  }
-  const span = hz.offsetHeight - innerHeight;
-  const raw = clamp(-r.top / span, 0, 1);
-  return hzEase(clamp((raw - .15) / .7, 0, 1)) * innerWidth;
+  const r = hz.getBoundingClientRect(), span = hz.offsetHeight - innerHeight;
+  const raw = Math.min(1, Math.max(0, -r.top / span));
+  const t = Math.min(1, Math.max(0, (raw - .15) / .7));
+  return (t<.5 ? 2*t*t : 1-(-2*t+2)**2/2) * innerWidth;
 };
 const hzTick = () => {
-  hzCur += (hzTgt - hzCur) * (small() ? .16 : .09);
+  hzCur += (hzTgt - hzCur) * .09;
   if (Math.abs(hzTgt - hzCur) < .3) hzCur = hzTgt;
   track.style.transform = `translate3d(${-hzCur.toFixed(2)}px,0,0)`;
   hzRaf = hzCur === hzTgt ? 0 : requestAnimationFrame(hzTick);
   if (!hzRaf) onScroll();
 };
 const hzMove = () => {
+  if (innerWidth < 1100) { cancelAnimationFrame(hzRaf); hzRaf = 0; hzCur = hzTgt = 0; track.style.transform = ''; return; }
   if (!hzRv) { $$('.track .rv').forEach(el => el.classList.add('on')); hzRv = true; }
   hzTgt = hzTarget();
   if (!hzRaf) hzRaf = requestAnimationFrame(hzTick);
 };
-let hzW = innerWidth;
-const hzResize = () => { hzLayout(); hzMove(); hzCur = hzTgt; track.style.transform = `translate3d(${-hzCur}px,0,0)`; };
-addEventListener('scroll', hzMove, {passive:true});
-addEventListener('resize', () => { if (small() && innerWidth === hzW) return; hzW = innerWidth; hzResize(); });
-addEventListener('load', hzResize); new ResizeObserver(() => { hzLayout(); hzMove(); }).observe(wS); hzResize(); new ResizeObserver(() => { hzLayout(); hzMove(); }).observe(aS);
+addEventListener('scroll', hzMove, {passive:true}); addEventListener('resize', () => { hzMove(); hzCur = hzTgt; }); hzMove();
 }
 </script>
 </body>
