@@ -389,7 +389,7 @@ section{padding:88px 0}
   <div class="panel on" id="v-map">
     <div class="mapwrap">
       <svg id="map" viewBox="-60 10 720 580" role="img" aria-label="Research map: themes connected to projects. Select a project to read more."></svg>
-      <div class="prev" id="prev"><div class="pk">Hover the map</div><h3>Five themes, seven projects</h3><p>Point at a theme to light up its projects, or at a project to preview it here. Click to open the full story.</p></div>
+      <div class="prev" id="prev"><div class="pk">Hover the map</div><h3>Five themes, eight projects</h3><p>Point at a theme to light up its projects, or at a project to preview it here. Click to open the full story.</p></div>
     </div>
   </div>
 
@@ -415,7 +415,7 @@ section{padding:88px 0}
       <p>Right now I'm building an LLM-based exam question generator for Moodle, and designing cyclic peptides with deep learning and molecular simulation on the side.</p>
       <p>I also love teaching: I've been a TA in eight courses and led TA teams of up to ten people.</p>
       <dl class="now">
-        <div><dt>Now</dt><dd>AI Quiz Generator, B.Sc. project</dd></div>
+        <div><dt>Now</dt><dd>Exam-Orchestra · AI Quiz Generator (B.Sc. project)</dd></div>
         <div><dt>Side</dt><dd>SFTI-1 cyclic peptide design</dd></div>
         <div><dt>Based in</dt><dd>Mashhad, Iran</dd></div>
       </dl>
@@ -468,6 +468,13 @@ const TH = {
   vision:{n:'Computer Vision',c:'#3fc1c9'}, soft:{n:'Software',c:'#ffd166'}
 };
 const P = [
+ {id:'eo',t:'Exam-Orchestra',full:'Exam-Orchestra: A Multi-Agent System for Grounded Exam Generation',ctx:'Open-source project',who:'github.com/amirr-kdm/exam-orchestra',th:['agents','nlp','soft'],
+  m:'−70%',ml:'item-writing flaws per question, with no loss in quality',short:'A LangGraph multi-agent system that turns course slides into grounded, auditable multiple-choice exams.',
+  d:['Built a LangGraph multi-agent system (planner, parallel RAG generators, judge, reviser and a rule-based item-writing-flaw critic) that turns course slides into grounded, auditable MCQ exams; hybrid BM25 + embedding retrieval, Pydantic structured outputs, local Gemma 4 / Qwen 3.8 via Ollama on one 24 GB GPU, Moodle export and CI tests.',
+     'Ran a fair evaluation of 4 systems on a shared blueprint (about 120 questions per system over 4 runs, 919-page robotics course): frozen cross-family LLM evaluator, order-swapped pairwise comparison, a second evaluator, rule-based flaw checks and bootstrap 95% CIs.',
+     'Retrieval drives the significant gain (+0.17 [+0.03, +0.31] on a 1–5 scale); the critic cut flaws by about 70% (0.62 → 0.18 per question) without lowering quality; multi-agent was not significantly better than a single agent with the same retrieval (+0.06 [−0.08, +0.20]).',
+     '<a href="https://github.com/amirr-kdm/exam-orchestra" target="_blank" rel="noopener">View the code on GitHub →</a>'],
+  sk:['LangGraph','Multi-Agent','RAG','Ollama','Pydantic','LLM-as-a-Judge']},
  {id:'quiz',t:'AI Quiz Generator',full:'AI Quiz Generator: LLM-Based Exam Question Generation for Moodle',ctx:'B.Sc. project · ongoing',who:'Ferdowsi University of Mashhad',th:['agents','nlp','soft'],
   m:'4.5×',ml:'slower generation measured in the model\'s "thinking" mode',short:'A Moodle 5.2 plugin that writes exam questions from course content with locally hosted LLMs.',
   d:['Developing <code>local_aiquizgen</code>, a Moodle 5.2 plugin that generates exam questions from course content using large language models.',
@@ -622,7 +629,7 @@ $$('.pc').forEach(c => {
 const NS = 'http://www.w3.org/2000/svg', svg = $('#map');
 const mk = (n,a,p) => { const e = document.createElementNS(NS,n); for (const k in a) e.setAttribute(k,a[k]); (p||svg).appendChild(e); return e; };
 const HP = {agents:[300,72], vision:[517,230], soft:[434,486], bio:[166,486], nlp:[83,230]};
-const PP = {quiz:[290,265], bert:[195,180], pep:[250,410], cnn:[420,150], reg:[455,295], vira:[385,370], orbit:[345,445]};
+const PP = {eo:[335,195], quiz:[290,265], bert:[195,180], pep:[250,410], cnn:[420,150], reg:[455,295], vira:[385,370], orbit:[345,445]};
 const ge = mk('g',{}), gh = mk('g',{}), gp = mk('g',{});
 mk('circle',{cx:300,cy:300,r:228,fill:'none',stroke:'#1c2840','stroke-width':1},ge);mk('circle',{cx:300,cy:300,r:130,fill:'none',stroke:'#1c2840','stroke-width':1,'stroke-dasharray':'2 6'},ge);
 const edges = [];
